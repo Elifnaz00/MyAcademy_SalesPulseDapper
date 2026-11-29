@@ -1,0 +1,112 @@
+﻿
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SalesPulse</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="app-shell">
+
+        <aside class="sidebar">
+            <a asp-controller="Dashboard" asp-action="Index" class="brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <strong>SalesPulse</strong>
+                    <small>Analytics Platform</small>
+                </div>
+            </a>
+
+            <div class="sidebar-section-title">ANA MENÜ</div>
+
+            <nav class="sidebar-nav">
+                <a asp-controller="Dashboard" asp-action="Index"
+                   class="sidebar-link active">
+                    <span class="nav-icon">▦</span>
+                    Genel Bakış
+                </a>
+
+                <a href="/Order/Index" class="sidebar-link">
+                    <span class="nav-icon">▤</span>
+                    Siparişler
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <span class="nav-icon">◇</span>
+                    Ürünler
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <span class="nav-icon">▥</span>
+                    Satış Analizi
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-bottom-icon">✓</div>
+                <div>
+                    <strong>SalesPulse Admin</strong>
+                    <small>Yönetim Paneli</small>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+
+            <header class="topbar">
+                <div class="topbar-heading">
+                    <span>YÖNETİM PANELİ</span>
+                    <strong>Genel Bakış</strong>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <div class="search-box">
+                        <span class="search-icon">⌕</span>
+                        <input type="text"
+                               placeholder="Sipariş, müşteri ara..." />
+                        <span class="search-shortcut">⌘ K</span>
+                    </div>
+
+                    <button type="button" class="notification-button"
+                            title="Bildirimler">
+                        ♧
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="profile-area">
+                        <div class="profile-avatar">A</div>
+                        <div class="profile-info">
+                            <strong>Admin</strong>
+                            <small>Yönetici</small>
+                        </div>
+                        <span class="profile-arrow">⌄</span>
+                    </div>
+
+                </div>
+            </header>
+
+            <main class="page-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                © 2026 SalesPulse Analytics. Tüm hakları saklıdır.
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

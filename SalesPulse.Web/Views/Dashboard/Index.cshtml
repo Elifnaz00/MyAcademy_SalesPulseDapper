@@ -1,0 +1,441 @@
+﻿@model SalesPulse.Web.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-header">
+    <div>
+        <h2>Satış Dashboard</h2>
+        <p>İşletmenizin satış performansını ve genel durumunu takip edin.</p>
+    </div>
+    <div class="dashboard-date">
+        <span>●</span> Canlı veri analizi
+    </div>
+</div>
+
+<form method="get" asp-controller="Dashboard" asp-action="Index"
+      class="filter-card">
+
+    <div class="filter-heading">
+        <div class="filter-icon">▤</div>
+        <div>
+            <strong>Tarih Aralığı</strong>
+            <small>Raporlamak istediğiniz dönemi seçin</small>
+        </div>
+    </div>
+
+    <div class="filter-fields">
+        <div class="filter-input">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" name="startDate" class="form-control"
+                   value="@Context.Request.Query["startDate"]" />
+        </div>
+
+        <div class="filter-input">
+            <label>Bitiş Tarihi</label>
+            <input type="date" name="endDate" class="form-control"
+                   value="@Context.Request.Query["endDate"]" />
+        </div>
+
+        <button type="submit" class="filter-button">
+            Filtrele
+        </button>
+
+        <a asp-controller="Dashboard" asp-action="Index"
+           class="clear-button">
+            Temizle
+        </a>
+    </div>
+</form>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-content">
+                <p class="kpi-title">Toplam Sipariş</p>
+                <h3>@Model.Summary.TotalOrders.ToString("N0")</h3>
+                <span>Toplam sipariş sayısı</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-green">
+            <div class="kpi-icon">₺</div>
+            <div class="kpi-content">
+                <p class="kpi-title">Toplam Ciro</p>
+                <h3>@Model.Summary.TotalRevenue.ToString("N2") ₺</h3>
+                <span>Gerçekleşen satış geliri</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-purple">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-content">
+                <p class="kpi-title">Toplam Müşteri</p>
+                <h3>@Model.Summary.TotalCustomers.ToString("N0")</h3>
+                <span>Alışveriş yapan müşteri</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card kpi-orange">
+            <div class="kpi-icon">🛒</div>
+            <div class="kpi-content">
+                <p class="kpi-title">Ortalama Sepet</p>
+                <h3>@Model.Summary.AverageBasketAmount.ToString("N2") ₺</h3>
+                <span>Sipariş başına ortalama tutar</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="chart-card mb-4">
+    <div class="chart-heading">
+        <div>
+            <h5>Aylık Satış Performansı</h5>
+            <p>Aylık ciro ve sipariş sayısındaki değişim</p>
+        </div>
+        <span class="chart-badge">Satış Analizi</span>
+    </div>
+
+    <div class="chart-container chart-large">
+        <canvas id="monthlySalesChart"></canvas>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-6">
+        <div class="chart-card h-100">
+            <div class="chart-heading">
+                <div>
+                    <h5>En Çok Ciro Getiren Kategoriler</h5>
+                    <p>İlk 10 kategori</p>
+                </div>
+                <span class="chart-icon">▥</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="topCategoriesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="chart-card h-100">
+            <div class="chart-heading">
+                <div>
+                    <h5>Şehir Bazlı Satışlar</h5>
+                    <p>En yüksek ciroya sahip 10 şehir</p>
+                </div>
+                <span class="chart-icon">⌖</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="topCitiesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-6">
+        <div class="chart-card h-100">
+            <div class="chart-heading">
+                <div>
+                    <h5>Sipariş Durumları</h5>
+                    <p>Siparişlerin durumlarına göre dağılımı</p>
+                </div>
+                <span class="chart-icon">◉</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="orderStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="chart-card h-100">
+            <div class="chart-heading">
+                <div>
+                    <h5>En Çok Satılan Ürünler</h5>
+                    <p>Satış adedine göre ilk 10 ürün</p>
+                </div>
+                <span class="chart-icon">◇</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="topProductsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+
+    const monthlySales = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.MonthlySales)
+        );
+
+    const labels = monthlySales.map(item => `${item.Month}/${item.Year}`);
+
+    const revenueData = monthlySales.map(item => Number(item.TotalRevenue));
+    const orderData = monthlySales.map(item => Number(item.TotalOrders));
+
+    console.log("Etiketler:", labels);
+    console.log("Ciro:", revenueData);
+    console.log("Sipariş:", orderData);
+
+    const canvas = document.getElementById('monthlySalesChart');
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'Aylık Ciro (₺)',
+                    data: revenueData,
+                    yAxisID: 'y',
+                    borderRadius: 6
+                },
+                {
+                    type: 'line',
+                    label: 'Sipariş Sayısı',
+                    data: orderData,
+                    yAxisID: 'y1',
+                    tension: 0.3,
+                    pointRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Ciro (₺)'
+                    }
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Sipariş Sayısı'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+
+
+    const topCategories = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.TopCategories)
+        );
+
+    const categoryLabels = topCategories.map(item => item.CategoryName);
+    const categoryRevenue = topCategories.map(item => Number(item.TotalRevenue));
+
+    console.log("Kategori verileri:", topCategories);
+
+    new Chart(document.getElementById('topCategoriesChart'), {
+        type: 'bar',
+        data: {
+            labels: categoryLabels,
+            datasets: [
+                {
+                    label: 'Toplam Ciro (₺)',
+                    data: categoryRevenue,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Ciro (₺)'
+                    }
+                }
+            }
+        }
+    });
+
+    const topCities = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.TopCities)
+        );
+
+    const cityLabels = topCities.map(item => item.CityName);
+    const cityRevenue = topCities.map(item => Number(item.TotalRevenue));
+
+    console.log("Şehir verileri:", topCities);
+
+    new Chart(document.getElementById('topCitiesChart'), {
+        type: 'bar',
+        data: {
+            labels: cityLabels,
+            datasets: [
+                {
+                    label: 'Toplam Ciro (₺)',
+                    data: cityRevenue,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Ciro (₺)'
+                    }
+                }
+            }
+        }
+    });
+
+
+    const orderStatuses = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.OrderStatuses)
+        );
+
+    const statusNames = {
+        1: 'Beklemede',
+        2: 'Onaylandı',
+        3: 'Hazırlanıyor',
+        4: 'Kargoda',
+        5: 'Teslim Edildi',
+        6: 'İptal Edildi',
+        7: 'İade Edildi'
+    };
+
+    const statusLabels = orderStatuses.map(
+        item => statusNames[item.OrderStatus]
+    );
+
+    const statusData = orderStatuses.map(
+        item => Number(item.TotalOrders)
+    );
+
+    new Chart(document.getElementById('orderStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                label: 'Sipariş Sayısı',
+                data: statusData,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+
+    const topProducts = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.TopProducts)
+        );
+
+    const productLabels = topProducts.map(item => item.ProductName);
+    const productQuantities = topProducts.map(item => Number(item.TotalQuantity));
+
+    new Chart(document.getElementById('topProductsChart'), {
+        type: 'bar',
+        data: {
+            labels: productLabels,
+            datasets: [{
+                label: 'Satılan Adet',
+                data: productQuantities,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function(context) {
+                            const product = topProducts[context.dataIndex];
+                            return 'Toplam Ciro: ' +
+                                Number(product.TotalRevenue).toLocaleString('tr-TR') + ' ₺';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Satış Adedi'
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+

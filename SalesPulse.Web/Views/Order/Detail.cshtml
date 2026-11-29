@@ -1,0 +1,226 @@
+﻿@model SalesPulse.Entities.Dtos.Orders.OrderDetailDto
+
+@{
+    ViewData["Title"] = "Sipariş Detayı";
+
+    var statusText = Model.OrderStatus switch
+    {
+        1 => "Beklemede",
+        2 => "Onaylandı",
+        3 => "Hazırlanıyor",
+        4 => "Kargoda",
+        5 => "Teslim Edildi",
+        6 => "İptal Edildi",
+        7 => "İade Edildi",
+        _ => "Bilinmiyor"
+    };
+
+    var statusClass = Model.OrderStatus switch
+    {
+        1 => "status-pending",
+        2 => "status-confirmed",
+        3 => "status-preparing",
+        4 => "status-shipped",
+        5 => "status-delivered",
+        6 => "status-cancelled",
+        7 => "status-returned",
+        _ => ""
+    };
+
+    var paymentMethod = Model.PaymentMethod switch
+    {
+        "1" => "Kredi Kartı",
+        "2" => "Banka Kartı",
+        "3" => "Banka Transferi",
+        "4" => "Kapıda Ödeme",
+        _ => Model.PaymentMethod ?? "Belirtilmedi"
+    };
+
+    var paymentStatus = Model.PaymentStatus switch
+    {
+        "1" => "Beklemede",
+        "2" => "Başarılı",
+        "3" => "Başarısız",
+        "4" => "İade Edildi",
+        _ => Model.PaymentStatus ?? "Belirtilmedi"
+    };
+}
+
+<div class="order-detail-page">
+
+    <div class="detail-page-header">
+        <div>
+            <span class="page-eyebrow">SİPARİŞ YÖNETİMİ</span>
+            <h2>Sipariş Detayı</h2>
+            <p>Siparişin müşteri, ödeme ve ürün bilgilerini inceleyin.</p>
+        </div>
+
+        <a asp-controller="Order"
+           asp-action="Index"
+           class="detail-back-btn">
+            ← Sipariş Listesine Dön
+        </a>
+    </div>
+
+    <div class="detail-main-card">
+
+        <div class="detail-order-heading">
+            <div>
+                <span class="detail-label">SİPARİŞ NUMARASI</span>
+                <h3>@Model.OrderNumber</h3>
+                <span class="detail-date">
+                    @Model.OrderDate.ToString("dd MMMM yyyy HH:mm")
+                </span>
+            </div>
+
+            <span class="status-badge @statusClass">
+                @statusText
+            </span>
+        </div>
+
+        <div class="detail-summary-grid">
+
+            <div class="detail-summary-item">
+                <span>Toplam Sipariş Tutarı</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₺</strong>
+            </div>
+
+            <div class="detail-summary-item">
+                <span>Ürün Çeşidi</span>
+                <strong>@(Model.Products?.Count ?? 0)</strong>
+            </div>
+
+            <div class="detail-summary-item">
+                <span>Toplam Ürün Adedi</span>
+                <strong>@(Model.Products?.Sum(x => x.Quantity) ?? 0)</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="detail-content-grid">
+
+        <div class="detail-info-card">
+            <div class="detail-card-heading">
+                <span class="detail-card-icon customer-icon">♙</span>
+                <div>
+                    <h5>Müşteri Bilgileri</h5>
+                    <p>Siparişi oluşturan müşteri</p>
+                </div>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Ad Soyad</span>
+                <strong>@Model.CustomerName</strong>
+            </div>
+
+            <div class="detail-info-row">
+                <span>E-posta</span>
+                <strong>@Model.Email</strong>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Telefon</span>
+                <strong>@Model.Phone</strong>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Şehir</span>
+                <strong>@Model.CityName</strong>
+            </div>
+        </div>
+
+        <div class="detail-info-card">
+            <div class="detail-card-heading">
+                <span class="detail-card-icon payment-icon">₺</span>
+                <div>
+                    <h5>Ödeme Bilgileri</h5>
+                    <p>Sipariş ödeme detayları</p>
+                </div>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Ödeme Yöntemi</span>
+                <strong>@paymentMethod</strong>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Ödeme Durumu</span>
+                <strong>@paymentStatus</strong>
+            </div>
+
+            <div class="detail-info-row">
+                <span>Ödenen Tutar</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₺</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="detail-products-card">
+
+        <div class="detail-products-heading">
+            <div>
+                <h5>Sipariş Ürünleri</h5>
+                <p>Bu siparişte bulunan ürünlerin listesi</p>
+            </div>
+
+            <span class="product-count">
+                @(Model.Products?.Count ?? 0) ürün çeşidi
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table detail-products-table">
+                <thead>
+                    <tr>
+                        <th>ÜRÜN</th>
+                        <th>BİRİM FİYAT</th>
+                        <th>ADET</th>
+                        <th>TOPLAM</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Products != null && Model.Products.Any())
+                    {
+                        @foreach (var product in Model.Products)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@product.ProductName</strong>
+                                </td>
+                                <td>@product.UnitPrice.ToString("N2") ₺</td>
+                                <td>
+                                    <span class="product-quantity">
+                                        @product.Quantity
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong class="product-line-total">
+                                        @product.LineTotal.ToString("N2") ₺
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                Bu siparişe ait ürün bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="detail-total-row">
+            <span>Sipariş Toplamı</span>
+            <strong>@Model.TotalAmount.ToString("N2") ₺</strong>
+        </div>
+
+    </div>
+
+</div>

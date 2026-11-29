@@ -1,0 +1,356 @@
+﻿@model SalesPulse.Web.Models.OrderExplorerViewModel
+
+@{
+    ViewData["Title"] = "Sipariş Yönetimi";
+}
+
+<div class="order-page">
+
+    <!-- Sayfa Başlığı -->
+    <div class="order-page-header">
+        <div>
+            <span class="page-eyebrow">E-TİCARET YÖNETİMİ</span>
+            <h2>Sipariş Yönetimi</h2>
+            <p>Siparişlerinizi görüntüleyin, filtreleyin ve detaylarını inceleyin.</p>
+        </div>
+
+        <div class="order-count-card">
+            <div class="order-count-icon">↗</div>
+            <div>
+                <span>Toplam Sipariş</span>
+                <strong>@Model.Orders.TotalCount.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtreleme Kartı -->
+    <div class="order-filter-card">
+
+        <div class="filter-heading">
+            <div>
+                <h5>Sipariş Filtreleri</h5>
+                <span>Aradığınız siparişleri kolayca bulun.</span>
+            </div>
+            <span class="filter-icon">☷</span>
+        </div>
+
+        <form asp-controller="Order" asp-action="Index" method="get">
+
+            <input type="hidden" name="PageNumber" value="1" />
+
+            <div class="row g-3">
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">Sipariş / Müşteri Ara</label>
+                    <input type="text"
+                           name="SearchTerm"
+                           value="@Model.Filter.SearchTerm"
+                           class="form-control"
+                           placeholder="Sipariş no, müşteri adı veya e-posta..." />
+                </div>
+
+                <div class="col-lg-2 col-md-3">
+                    <label class="form-label">Başlangıç Tarihi</label>
+                    <input type="date"
+                           name="StartDate"
+                           value="@Model.Filter.StartDate?.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-2 col-md-3">
+                    <label class="form-label">Bitiş Tarihi</label>
+                    <input type="date"
+                           name="EndDate"
+                           value="@Model.Filter.EndDate?.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+              
+
+                <div class="col-lg-2 col-md-3">
+                    <label class="form-label">Minimum Tutar</label>
+                    <input type="number"
+                           name="MinAmount"
+                           value="@Model.Filter.MinAmount"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="0,00" />
+                </div>
+
+                <div class="col-lg-2 col-md-3">
+                    <label class="form-label">Maksimum Tutar</label>
+                    <input type="number"
+                           name="MaxAmount"
+                           value="@Model.Filter.MaxAmount"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="10000" />
+                </div>
+                <select name="CityId" class="form-select">
+                    <option value="">Tüm Şehirler</option>
+                    @foreach (var city in Model.Cities)
+                    {
+                        <option value="@city.Id"
+                                selected="@(Model.Filter.CityId == city.Id)">
+                            @city.Name
+                        </option>
+                    }
+                </select>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Sipariş Durumu</label>
+                    <select name="OrderStatus" class="form-select">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="1" selected="@(Model.Filter.OrderStatus == 1)">Beklemede</option>
+                        <option value="2" selected="@(Model.Filter.OrderStatus == 2)">Onaylandı</option>
+                        <option value="3" selected="@(Model.Filter.OrderStatus == 3)">Hazırlanıyor</option>
+                        <option value="4" selected="@(Model.Filter.OrderStatus == 4)">Kargoda</option>
+                        <option value="5" selected="@(Model.Filter.OrderStatus == 5)">Teslim Edildi</option>
+                        <option value="6" selected="@(Model.Filter.OrderStatus == 6)">İptal Edildi</option>
+                        <option value="7" selected="@(Model.Filter.OrderStatus == 7)">İade Edildi</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Sıralama Alanı</label>
+                    <select name="SortBy" class="form-select">
+                        <option value="OrderDate" selected="@(Model.Filter.SortBy != "TotalAmount" && Model.Filter.SortBy != "OrderNumber")">Sipariş Tarihi</option>
+                        <option value="TotalAmount" selected="@(Model.Filter.SortBy == "TotalAmount")">Tutar</option>
+                        <option value="OrderNumber" selected="@(Model.Filter.SortBy == "OrderNumber")">Sipariş Numarası</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Sıralama Yönü</label>
+                    <select name="SortDirection" class="form-select">
+                        <option value="DESC" selected="@(Model.Filter.SortDirection != "ASC")">Azalan</option>
+                        <option value="ASC" selected="@(Model.Filter.SortDirection == "ASC")">Artan</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Sayfa Başına Kayıt</label>
+                    <select name="PageSize" class="form-select">
+                        <option value="10" selected="@(Model.Filter.PageSize == 10)">10 kayıt</option>
+                        <option value="20" selected="@(Model.Filter.PageSize == 20)">20 kayıt</option>
+                        <option value="50" selected="@(Model.Filter.PageSize == 50)">50 kayıt</option>
+                    </select>
+                </div>
+
+            </div>
+          
+            <div class="filter-actions">
+                <a asp-controller="Order"
+                   asp-action="Index"
+                   class="btn-clear-filter">
+                    Filtreleri Temizle
+                </a>
+
+                <button type="submit" class="btn-apply-filter">
+                    Filtrele <span>→</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Sipariş Tablosu -->
+    <div class="order-table-card">
+
+
+        <div class="table-card-header">
+            <div>
+                <h5>Sipariş Listesi</h5>
+                <p>Filtreleme kriterlerinize uygun siparişler</p>
+            </div>
+
+            <div class="table-header-actions">
+                <span class="table-result-count">
+                    @Model.Orders.Items.Count kayıt gösteriliyor
+                </span>
+
+                <a asp-controller="Order"
+                   asp-action="Export"
+                   asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                   asp-route-StartDate="@Model.Filter.StartDate?.ToString("yyyy-MM-dd")"
+                   asp-route-EndDate="@Model.Filter.EndDate?.ToString("yyyy-MM-dd")"
+                   asp-route-CityId="@Model.Filter.CityId"
+                   asp-route-OrderStatus="@Model.Filter.OrderStatus"
+                   asp-route-MinAmount="@Model.Filter.MinAmount"
+                   asp-route-MaxAmount="@Model.Filter.MaxAmount"
+                   class="btn-csv-export">
+                    <span>↓</span> CSV İndir
+                </a>
+            </div>
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table order-table">
+
+                <thead>
+                    <tr>
+                        <th>SİPARİŞ NUMARASI</th>
+                        <th>MÜŞTERİ</th>
+                        <th>ŞEHİR</th>
+                        <th>SİPARİŞ TARİHİ</th>
+                        <th>TUTAR</th>
+                        <th>DURUM</th>
+                        <th>İŞLEM</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Orders.Items.Any())
+                    {
+                        @foreach (var order in Model.Orders.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="order-number">@order.OrderNumber</span>
+                                </td>
+
+                                <td>
+                                    <div class="customer-cell">
+                                        <div class="customer-avatar">
+                                            @order.CustomerName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <span>@order.CustomerName</span>
+                                    </div>
+                                </td>
+
+                                <td>@order.CityName</td>
+
+                                <td>@order.OrderDate.ToString("dd.MM.yyyy")</td>
+
+                                <td>
+                                    <strong class="order-amount">
+                                        @order.TotalAmount.ToString("N2") ₺
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @switch (order.OrderStatus)
+                                    {
+                                        case 1:
+                                            <span class="status-badge status-pending">Beklemede</span>
+                                            break;
+                                        case 2:
+                                            <span class="status-badge status-confirmed">Onaylandı</span>
+                                            break;
+                                        case 3:
+                                            <span class="status-badge status-preparing">Hazırlanıyor</span>
+                                            break;
+                                        case 4:
+                                            <span class="status-badge status-shipped">Kargoda</span>
+                                            break;
+                                        case 5:
+                                            <span class="status-badge status-delivered">Teslim Edildi</span>
+                                            break;
+                                        case 6:
+                                            <span class="status-badge status-cancelled">İptal Edildi</span>
+                                            break;
+                                        case 7:
+                                            <span class="status-badge status-returned">İade Edildi</span>
+                                            break;
+                                        default:
+                                            <span class="status-badge">Bilinmiyor</span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Order"
+                                       asp-action="Detail"
+                                       asp-route-id="@order.Id"
+                                       class="btn-order-detail">
+                                        İncele <span>→</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="empty-orders">
+                                <div class="empty-orders-icon">⌕</div>
+                                <strong>Sipariş bulunamadı</strong>
+                                <span>Seçtiğiniz filtrelere uygun bir sipariş bulunamadı.</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="table-footer">
+            <span>
+                Toplam @Model.Orders.TotalCount.ToString("N0") sipariş içerisinden
+                @Model.Orders.Items.Count kayıt gösteriliyor.
+            </span>
+
+            <div class="pagination-area">
+                <span class="pagination-info">
+                    Sayfa @Model.Orders.PageNumber / @Model.Orders.TotalPages
+                </span>
+
+                <div class="pagination-buttons">
+
+                    @if (Model.Orders.PageNumber > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-StartDate="@Model.Filter.StartDate?.ToString("yyyy-MM-dd")"
+                           asp-route-EndDate="@Model.Filter.EndDate?.ToString("yyyy-MM-dd")"
+                           asp-route-CityId="@Model.Filter.CityId"
+                           asp-route-OrderStatus="@Model.Filter.OrderStatus"
+                           asp-route-MinAmount="@Model.Filter.MinAmount"
+                           asp-route-MaxAmount="@Model.Filter.MaxAmount"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-SortDirection="@Model.Filter.SortDirection"
+                           asp-route-PageSize="@Model.Filter.PageSize"
+                           asp-route-PageNumber="@(Model.Orders.PageNumber - 1)"
+                           class="pagination-btn">
+                            ← Önceki
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination-btn disabled">← Önceki</span>
+                    }
+
+                    @if (Model.Orders.PageNumber < Model.Orders.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-StartDate="@Model.Filter.StartDate?.ToString("yyyy-MM-dd")"
+                           asp-route-EndDate="@Model.Filter.EndDate?.ToString("yyyy-MM-dd")"
+                           asp-route-CityId="@Model.Filter.CityId"
+                           asp-route-OrderStatus="@Model.Filter.OrderStatus"
+                           asp-route-MinAmount="@Model.Filter.MinAmount"
+                           asp-route-MaxAmount="@Model.Filter.MaxAmount"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-SortDirection="@Model.Filter.SortDirection"
+                           asp-route-PageSize="@Model.Filter.PageSize"
+                           asp-route-PageNumber="@(Model.Orders.PageNumber + 1)"
+                           class="pagination-btn">
+                            Sonraki →
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination-btn disabled">Sonraki →</span>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
