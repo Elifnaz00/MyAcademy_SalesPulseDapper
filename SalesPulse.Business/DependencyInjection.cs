@@ -19,6 +19,7 @@ namespace SalesPulse.Business
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<ISalesAnalysisService, SalesAnalysisService>();
+            services.AddScoped<ICustomerAnalysisService, CustomerAnalysisService>();
 
             return services;
         }

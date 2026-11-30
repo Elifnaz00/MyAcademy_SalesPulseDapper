@@ -58,5 +58,105 @@ namespace SalesPulse.DataAccess.Repositories.Concrete
 
             return values.ToList();
         }
+
+        public async Task<List<MonthlyCategoryPerformanceDto>> GetMonthlyCategoryPerformanceAsync()
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+        SELECT
+            c.Name AS CategoryName,
+            YEAR(o.OrderDate) AS [Year],
+            MONTH(o.OrderDate) AS [Month],
+            SUM(od.LineTotal) AS TotalRevenue
+        FROM Orders o
+        INNER JOIN OrderDetails od ON od.OrderId = o.Id
+        INNER JOIN Products p ON p.Id = od.ProductId
+        INNER JOIN Categories c ON c.Id = p.CategoryId
+        WHERE o.OrderStatus NOT IN (6, 7)
+        GROUP BY
+            c.Id,
+            c.Name,
+            YEAR(o.OrderDate),
+            MONTH(o.OrderDate)
+        ORDER BY
+            [Year],
+            [Month],
+            TotalRevenue DESC";
+
+            var values = await connection.QueryAsync<MonthlyCategoryPerformanceDto>(query);
+
+            return values.ToList();
+        }
+
+        public async Task<MonthlyCategorySummaryDto> GetMonthlyCategorySummaryAsync()
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+        SELECT
+            COUNT(DISTINCT c.Id) AS CategoryCount,
+            COUNT(DISTINCT
+                YEAR(o.OrderDate) * 100 + MONTH(o.OrderDate)
+            ) AS MonthCount,
+            SUM(od.LineTotal) AS TotalRevenue
+        FROM Orders o
+        INNER JOIN OrderDetails od ON od.OrderId = o.Id
+        INNER JOIN Products p ON p.Id = od.ProductId
+        INNER JOIN Categories c ON c.Id = p.CategoryId
+        WHERE o.OrderStatus NOT IN (6, 7)";
+
+            var value = await connection.QuerySingleAsync<MonthlyCategorySummaryDto>(query);
+
+            return value;
+        }
+
+        public async Task<List<TopRevenueProductDto>> GetTopRevenueProductsAsync()
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+        SELECT TOP 20
+            p.Name AS ProductName,
+            c.Name AS CategoryName,
+            p.UnitPrice AS UnitPrice,
+            SUM(od.Quantity) AS TotalQuantity,
+            SUM(od.LineTotal) AS TotalRevenue
+        FROM Orders o
+        INNER JOIN OrderDetails od ON od.OrderId = o.Id
+        INNER JOIN Products p ON p.Id = od.ProductId
+        INNER JOIN Categories c ON c.Id = p.CategoryId
+        WHERE o.OrderStatus NOT IN (6, 7)
+        GROUP BY
+            p.Id,
+            p.Name,
+            p.UnitPrice,
+            c.Name
+        ORDER BY SUM(od.LineTotal) DESC";
+
+            var values = await connection.QueryAsync<TopRevenueProductDto>(query);
+
+            return values.ToList();
+        }
+
+
+        public async Task<TopRevenueProductSummaryDto> GetTopRevenueProductsSummaryAsync()
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+        SELECT
+            COUNT(DISTINCT p.Id) AS ProductCount,
+            SUM(od.Quantity) AS TotalQuantity,
+            SUM(od.LineTotal) AS TotalRevenue
+        FROM Orders o
+        INNER JOIN OrderDetails od ON od.OrderId = o.Id
+        INNER JOIN Products p ON p.Id = od.ProductId
+        WHERE o.OrderStatus NOT IN (6, 7)";
+
+            var value = await connection.QuerySingleAsync<TopRevenueProductSummaryDto>(query);
+
+            return value;
+        }
     }
 }

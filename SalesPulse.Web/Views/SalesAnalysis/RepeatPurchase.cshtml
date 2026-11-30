@@ -1,0 +1,318 @@
+﻿@model CustomerRepeatPurchaseViewModel
+
+@{
+    ViewData["Title"] = "Tekrar Alışveriş Analizi";
+}
+
+<style>
+    .analysis-header {
+        margin-bottom: 30px;
+    }
+
+        .analysis-header h2 {
+            font-weight: 700;
+            color: #263449;
+        }
+
+        .analysis-header p {
+            color: #8993a4;
+            margin-top: 8px;
+        }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 25px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        margin-bottom: 20px;
+    }
+
+    .stat-label {
+        color: #8993a4;
+        font-size: 14px;
+        margin-bottom: 9px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #263449;
+    }
+
+    .chart-card {
+        background: #fff;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 28px;
+        height: 100%;
+    }
+
+    .chart-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #263449;
+    }
+
+    .chart-subtitle {
+        font-size: 13px;
+        color: #8993a4;
+        margin-top: 5px;
+    }
+
+    .rate-card {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        border-radius: 16px;
+        padding: 28px;
+        color: white;
+        height: 100%;
+    }
+
+    .rate-value {
+        font-size: 46px;
+        font-weight: 800;
+        margin: 20px 0 10px;
+    }
+
+    .rate-progress {
+        height: 9px;
+        background: rgba(255,255,255,.2);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 20px;
+    }
+
+    .rate-progress-bar {
+        height: 100%;
+        width: @(Math.Clamp(Model.RepeatPurchaseRate, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture)) %;
+        background: #fff;
+        border-radius: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+    .info-label {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .info-value {
+        font-weight: 700;
+        color: #263449;
+    }
+
+    .analysis-tag {
+        display: inline-block;
+        padding: 7px 12px;
+        background: rgba(255,255,255,.17);
+        border-radius: 20px;
+        font-size: 12px;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="analysis-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2>Tekrar Alışveriş Analizi</h2>
+            <p>Müşteri sadakatini ve tekrar sipariş davranışlarını analiz edin.</p>
+        </div>
+
+        <span class="analysis-tag text-primary bg-white border">
+            <i class="fas fa-chart-pie me-2"></i> Müşteri Analitiği
+        </span>
+    </div>
+
+    <!-- KPI KARTLARI -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#eef2ff;color:#4f46e5;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-label">Toplam Müşteri</div>
+                <div class="stat-value">
+                    @Model.TotalCustomerCount.ToString("N0")
+                </div>
+                <small class="text-muted">Kayıtlı müşteri sayısı</small>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#ecfdf5;color:#10b981;">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-label">Tekrar Alışveriş Yapan</div>
+                <div class="stat-value">
+                    @Model.RepeatCustomerCount.ToString("N0")
+                </div>
+                <small class="text-muted">Birden fazla sipariş veren müşteri</small>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fff7ed;color:#f59e0b;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="stat-label">Tek Sipariş Veren</div>
+                <div class="stat-value">
+                    @Model.SingleOrderCustomerCount.ToString("N0")
+                </div>
+                <small class="text-muted">Yalnızca bir sipariş veren müşteri</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GRAFİK VE ORAN -->
+    <div class="row g-4">
+
+        <div class="col-xl-7">
+            <div class="chart-card">
+                <h5 class="chart-title">Müşteri Alışveriş Dağılımı</h5>
+                <p class="chart-subtitle">Tekrar alışveriş yapan ve yapmayan müşterilerin karşılaştırması</p>
+
+                <div style="height:320px; position:relative;">
+                    <canvas id="repeatPurchaseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="rate-card mb-4">
+                <span class="opacity-75">Tekrar Alışveriş Oranı</span>
+
+                <div class="rate-value">
+                    %@Model.RepeatPurchaseRate.ToString("N2")
+                </div>
+
+                <p class="opacity-75 mb-0">
+                    Müşterilerin ne kadarı birden fazla sipariş veriyor?
+                </p>
+
+                <div class="rate-progress">
+                    <div class="rate-progress-bar"></div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-2">
+                    <small>0%</small>
+                    <small>100%</small>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h5 class="chart-title mb-3">Analiz Özeti</h5>
+
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Tekrar alışveriş yapan
+                    </span>
+                    <span class="info-value">
+                        @Model.RepeatCustomerCount.ToString("N0")
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="fas fa-circle text-warning me-2"></i>
+                        Tek sipariş veren
+                    </span>
+                    <span class="info-value">
+                        @Model.SingleOrderCustomerCount.ToString("N0")
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Toplam müşteri</span>
+                    <span class="info-value">
+                        @Model.TotalCustomerCount.ToString("N0")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+    const repeatCustomers = @Model.RepeatCustomerCount;
+    const singleCustomers = @Model.SingleOrderCustomerCount;
+
+    const ctx = document.getElementById('repeatPurchaseChart');
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                'Tekrar Alışveriş Yapan',
+                'Tek Sipariş Veren'
+            ],
+            datasets: [{
+                data: [repeatCustomers, singleCustomers],
+                backgroundColor: [
+                    '#4f46e5',
+                    '#f59e0b'
+                ],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 25,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' +
+                                context.raw.toLocaleString('tr-TR');
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>

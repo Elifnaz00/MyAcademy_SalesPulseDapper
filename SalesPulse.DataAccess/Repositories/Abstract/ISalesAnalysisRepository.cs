@@ -12,5 +12,15 @@ namespace SalesPulse.DataAccess.Repositories.Abstract
         Task<List<TopCustomerDto>> GetTopCustomersAsync();
 
         Task<List<SalesByCityDto>> GetSalesByCityAsync();
+
+        Task<List<MonthlyCategoryPerformanceDto>> GetMonthlyCategoryPerformanceAsync();
+
+        Task<MonthlyCategorySummaryDto> GetMonthlyCategorySummaryAsync();
+
+        Task<List<TopRevenueProductDto>> GetTopRevenueProductsAsync();
+
+        Task<TopRevenueProductSummaryDto> GetTopRevenueProductsSummaryAsync();
+
+       
     }
 }

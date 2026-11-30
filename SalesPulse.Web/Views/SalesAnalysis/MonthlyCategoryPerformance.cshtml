@@ -1,0 +1,197 @@
+﻿@model SalesPulse.Web.Models.MonthlyCategoryPerformanceViewModel
+
+@{
+    ViewData["Title"] = "Aylık Kategori Performansı";
+
+    var monthNames = new[]
+    {
+        "", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    };
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Başlık -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Aylık Kategori Performansı</h3>
+            <p class="text-muted mb-0">
+                Ürün kategorilerinin aylara göre ciro performanslarını inceleyin.
+            </p>
+        </div>
+
+        <a asp-controller="Dashboard" asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Dashboard'a Dön
+        </a>
+    </div>
+
+    <!-- Özet Kartlar -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Toplam Kategori</p>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Summary.CategoryCount
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                            <i class="bi bi-grid-3x3-gap text-primary fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Analiz Edilen Ay</p>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Summary.MonthCount
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                            <i class="bi bi-calendar3 text-success fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Toplam Kategori Cirosu</p>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Summary.TotalRevenue.ToString("N2") ₺
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-warning bg-opacity-10 p-3">
+                            <i class="bi bi-currency-dollar text-warning fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Kategori Performans Tablosu -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Kategori Ciro Raporu</h5>
+                    <small class="text-muted">
+                        Yıl, ay ve kategori bazında ciro dağılımı
+                    </small>
+                </div>
+
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text bg-light border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="text"
+                           id="tableSearch"
+                           class="form-control bg-light border-start-0"
+                           placeholder="Kategori veya ay ara...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="performanceTable">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Dönem</th>
+                        <th>Kategori</th>
+                        <th class="text-end pe-4">Toplam Ciro</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{
+                        var index = 1;
+                    }
+
+                    @foreach (var item in Model.Performances)
+                    {
+                        <tr>
+                            <td class="ps-4 text-muted">@index</td>
+
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    @monthNames[item.Month] @item.Year
+                                </span>
+                            </td>
+
+                            <td class="fw-semibold">
+                                @item.CategoryName
+                            </td>
+
+                            <td class="text-end pe-4 fw-semibold">
+                                @item.TotalRevenue.ToString("N2") ₺
+                            </td>
+                        </tr>
+
+                        index++;
+                    }
+
+                    @if (!Model.Performances.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Gösterilecek analiz verisi bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3">
+            <small class="text-muted">
+                Toplam @Model.Performances.Count kayıt listeleniyor.
+            </small>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("tableSearch").addEventListener("keyup", function () {
+
+            const searchValue = this.value.toLocaleLowerCase("tr-TR");
+
+            const rows = document.querySelectorAll("#performanceTable tbody tr");
+
+            rows.forEach(row => {
+                const rowText = row.innerText.toLocaleLowerCase("tr-TR");
+
+                row.style.display = rowText.includes(searchValue) ? "" : "none";
+            });
+        });
+    </script>
+}

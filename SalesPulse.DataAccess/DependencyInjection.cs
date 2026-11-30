@@ -21,6 +21,7 @@ namespace SalesPulse.DataAccess
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<ISalesAnalysisRepository, SalesAnalysisRepository>();
+            services.AddScoped<ICustomerAnalysisRepository, CustomerAnalysisRepository>();
 
 
 

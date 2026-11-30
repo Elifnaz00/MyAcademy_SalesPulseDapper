@@ -27,5 +27,34 @@ namespace SalesPulse.Business.Services.Concrete
         {
             return await _salesAnalysisRepository.GetSalesByCityAsync();
         }
+
+        public async Task<MonthlyCategoryPerformanceResultDto> GetMonthlyCategoryPerformanceAsync()
+        {
+            var performances = await _salesAnalysisRepository.GetMonthlyCategoryPerformanceAsync();
+
+            var summary = await _salesAnalysisRepository.GetMonthlyCategorySummaryAsync();
+
+            return new MonthlyCategoryPerformanceResultDto
+            {
+                Performances = performances,
+                Summary = summary
+            };
+        }
+
+       
+        public async Task<TopRevenueProductsResultDto> GetTopRevenueProductsAsync()
+        {
+            var products = await _salesAnalysisRepository.GetTopRevenueProductsAsync();
+
+            var summary = await _salesAnalysisRepository.GetTopRevenueProductsSummaryAsync();
+
+            return new TopRevenueProductsResultDto
+            {
+                Products = products,
+                Summary = summary
+            };
+        }
+
+
     }
 }

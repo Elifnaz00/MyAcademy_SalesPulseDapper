@@ -1,0 +1,163 @@
+﻿@model SalesPulse.Web.Models.TopRevenueProductsViewModel
+
+@{
+    ViewData["Title"] = "En Çok Gelir Getiren Ürünler";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">En Çok Gelir Getiren Ürünler</h3>
+            <p class="text-muted mb-0">
+                En yüksek ciroya sahip ilk 20 ürünü inceleyin.
+            </p>
+        </div>
+
+        <a asp-controller="Dashboard" asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Dashboard'a Dön
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Toplam Ürün Sayısı</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="fw-bold mb-0">
+                            @Model.Summary.ProductCount.ToString("N0")
+                        </h3>
+                        <i class="bi bi-box-seam text-primary fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Toplam Satılan Adet</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="fw-bold mb-0">
+                            @Model.Summary.TotalQuantity.ToString("N0")
+                        </h3>
+                        <i class="bi bi-cart-check text-success fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Toplam Ürün Cirosu</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="fw-bold mb-0">
+                            @Model.Summary.TotalRevenue.ToString("N2") ₺
+                        </h3>
+                        <i class="bi bi-currency-dollar text-warning fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-bold mb-1">En Yüksek Ciroya Sahip 20 Ürün</h5>
+                    <small class="text-muted">
+                        Ürün bazında satış ve gelir performansı
+                    </small>
+                </div>
+
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text bg-light border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="tableSearch"
+                           class="form-control bg-light border-start-0"
+                           placeholder="Ürün veya kategori ara...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="productTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Ürün</th>
+                        <th>Kategori</th>
+                        <th class="text-end">Birim Fiyatı</th>
+                        <th class="text-end">Satılan Adet</th>
+                        <th class="text-end pe-4">Toplam Ciro</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{
+                        var index = 1;
+                    }
+
+                    @foreach (var item in Model.Products)
+                    {
+                        <tr>
+                            <td class="ps-4 text-muted">@index</td>
+                            <td class="fw-semibold">@item.ProductName</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    @item.CategoryName
+                                </span>
+                            </td>
+                            <td class="text-end">@item.UnitPrice.ToString("N2") ₺</td>
+                            <td class="text-end">@item.TotalQuantity.ToString("N0")</td>
+                            <td class="text-end pe-4 fw-bold text-success">
+                                @item.TotalRevenue.ToString("N2") ₺
+                            </td>
+                        </tr>
+
+                        index++;
+                    }
+
+                    @if (!Model.Products.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                Gösterilecek ürün bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3">
+            <small class="text-muted">
+                İlk 20 ürün listeleniyor.
+            </small>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("tableSearch").addEventListener("keyup", function () {
+            const searchValue = this.value.toLocaleLowerCase("tr-TR");
+            const rows = document.querySelectorAll("#productTable tbody tr");
+
+            rows.forEach(row => {
+                const rowText = row.innerText.toLocaleLowerCase("tr-TR");
+                row.style.display = rowText.includes(searchValue) ? "" : "none";
+            });
+        });
+    </script>
+}

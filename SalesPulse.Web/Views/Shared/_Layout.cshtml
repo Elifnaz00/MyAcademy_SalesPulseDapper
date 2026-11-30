@@ -60,17 +60,19 @@
                     Şehir Bazlı Satışlar
                 </a>
 
-                <a href="#" class="sidebar-link">
-                    <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
-                    Kategori Performansı
+                <a asp-controller="SalesAnalysis"
+                   asp-action="MonthlyCategoryPerformance"
+                   class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MonthlyCategoryPerformance" ? "active" : "")">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Aylık Kategori Performansı</span>
                 </a>
 
-                <a href="#" class="sidebar-link">
+                <a asp-controller="SalesAnalysis" asp-action="TopRevenueProducts" class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "TopRevenueProducts" ? "active" : "")">
                     <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
                     En Çok Gelir Getiren Ürünler
                 </a>
 
-                <a href="#" class="sidebar-link">
+                <a asp-controller="SalesAnalysis" asp-action="RepeatPurchase" class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "RepeatPurchase" ? "active" : "")">
                     <span class="nav-icon"><i class="bi bi-arrow-repeat"></i></span>
                     Müşteri Sadakati
                 </a>
