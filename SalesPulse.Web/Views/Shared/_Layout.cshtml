@@ -8,12 +8,15 @@
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
 
     <div class="app-shell">
 
         <aside class="sidebar">
+
             <a asp-controller="Dashboard" asp-action="Index" class="brand">
                 <div class="brand-icon">S</div>
                 <div>
@@ -22,29 +25,61 @@
                 </div>
             </a>
 
-            <div class="sidebar-section-title">ANA MENÜ</div>
-
             <nav class="sidebar-nav">
+
+                <!-- GENEL -->
+                <div class="sidebar-section-title">GENEL</div>
+
                 <a asp-controller="Dashboard" asp-action="Index"
-                   class="sidebar-link active">
-                    <span class="nav-icon">▦</span>
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <span class="nav-icon"><i class="bi bi-grid"></i></span>
                     Genel Bakış
                 </a>
 
-                <a href="/Order/Index" class="sidebar-link">
-                    <span class="nav-icon">▤</span>
+                <!-- SATIŞ YÖNETİMİ -->
+                <div class="sidebar-section-title mt-4">SATIŞ YÖNETİMİ</div>
+
+                <a asp-controller="Order" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Order" ? "active" : "")">
+                    <span class="nav-icon"><i class="bi bi-cart3"></i></span>
                     Siparişler
                 </a>
 
-                <a href="#" class="sidebar-link">
-                    <span class="nav-icon">◇</span>
-                    Ürünler
+                <!-- SATIŞ ANALİZLERİ -->
+                <div class="sidebar-section-title mt-4">SATIŞ ANALİZLERİ</div>
+
+                <a asp-controller="SalesAnalysis" asp-action="TopCustomers"
+                   class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "TopCustomers" ? "active" : "")">
+                    <span class="nav-icon"><i class="bi bi-people"></i></span>
+                    En Değerli Müşteriler
+                </a>
+
+                <a asp-controller="SalesAnalysis" asp-action="SalesByCity"
+                   class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "SalesByCity" ? "active" : "")">
+                    <span class="nav-icon"><i class="bi bi-geo-alt"></i></span>
+                    Şehir Bazlı Satışlar
                 </a>
 
                 <a href="#" class="sidebar-link">
-                    <span class="nav-icon">▥</span>
-                    Satış Analizi
+                    <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
+                    Kategori Performansı
                 </a>
+
+                <a href="#" class="sidebar-link">
+                    <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
+                    En Çok Gelir Getiren Ürünler
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <span class="nav-icon"><i class="bi bi-arrow-repeat"></i></span>
+                    Müşteri Sadakati
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <span class="nav-icon"><i class="bi bi-calendar-range"></i></span>
+                    Dönem Karşılaştırması
+                </a>
+
             </nav>
 
             <div class="sidebar-bottom">
@@ -54,6 +89,7 @@
                     <small>Yönetim Paneli</small>
                 </div>
             </div>
+
         </aside>
 
         <div class="main-area">

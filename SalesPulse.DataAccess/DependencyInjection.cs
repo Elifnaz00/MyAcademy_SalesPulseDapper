@@ -20,6 +20,7 @@ namespace SalesPulse.DataAccess
             services.AddScoped<DapperContext>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<ISalesAnalysisRepository, SalesAnalysisRepository>();
 
 
 
