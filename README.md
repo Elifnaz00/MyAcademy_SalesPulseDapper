@@ -24,50 +24,6 @@ Veritabanında yaklaşık olarak aşağıdaki büyüklükte veriler bulunmaktad�
 
 Projenin temel amacı, büyük veri kümelerini gereksiz yere uygulama katmanına taşımadan, SQL Server üzerinde verimli sorgular ve analizler gerçekleştirmektir.
 
-## Kullanılan Teknolojiler
-
-- ASP.NET Core MVC (.NET 8)
-- C#
-- Microsoft SQL Server
-- Dapper
-- ADO.NET
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap
-
-## Proje Mimarisi
-
-Proje, katmanlı mimari yaklaşımıyla geliştirilmiştir. Katmanlar arasında sorumluluklar ayrılarak daha düzenli ve sürdürülebilir bir yapı oluşturulmuştur.
-
-```text
-MyAcademy_SalesPulse
-│
-├── SalesPulse.Web
-│   ├── Controllers
-│   ├── Views
-│   └── wwwroot
-│
-├── SalesPulse.Business
-│   ├── Services
-│   └── Service Interfaces
-│
-├── SalesPulse.DataAccess
-│   ├── Repositories
-│   └── Database Connection
-│
-└── SalesPulse.Entities
-    ├── DTOs
-    └── Entity Models
-```
-
-**Katmanların Sorumlulukları:**
-
-- **Web:** Kullanıcı arayüzü, Controller ve HTTP isteklerinin yönetilmesi.
-- **Business:** İş mantığının yürütülmesi ve servis işlemlerinin yönetilmesi.
-- **DataAccess:** Dapper aracılığıyla veritabanı işlemlerinin gerçekleştirilmesi.
-- **Entities:** Entity ve DTO sınıflarının tutulması.
-
 ## Uygulama Özellikleri
 
 ### 1. Dashboard – Yönetim Paneli
@@ -144,7 +100,7 @@ Tekrarlanan ve analitik amaçlı kullanılan bazı SQL sorguları Stored Procedu
 
 ![sqlindex](/images/procedur2.png)
 
-| `sp_GetTopRevenueProductsSummary` | Ürün sayısını, toplam satılan miktarı ve toplam ürün cirosunu getirir. |
+| `sp_GetTopRevenueProductsSummary` | En çok satılan ürünler, toplam satış miktarları ve toplam ürün cirolarını getirir. |
 
 ![sqlindex](/images/procedur3.png)
 
@@ -229,25 +185,61 @@ Kullanılan indeks: `IX_Orders_CustomerId_Covering`
 | Elapsed Time | 155 ms | 149 ms |
 
 Toplam Logical Reads yaklaşık %85,4 oranında azaltılmıştır. Bu testte CPU Time artarken Elapsed Time değeri bir miktar düşmüştür.
+
+**İndeks Öncesi Analiz**
+Aşağıdaki görsellerde, indeks oluşturulmadan önce sorgunun Execution Plan çıktısı ve `STATISTICS IO, TIME` sonuçları gösterilmektedir.
+
+**Execution Plan – İndeks Öncesi**
+
 ![sqlindex](/images/index9önce.png)
+
+**STATISTICS IO / TIME – İndeks Öncesi**
+
 ![sqlindex](/images/index10önce.png)
+
+**İndeks Sonrası Analiz**
+
+`IX_Orders_CustomerId_Covering` indeksi oluşturulduktan sonra sorgu yeniden çalıştırılmış, yeni Execution Plan ve performans ölçümleri incelenmiştir.
+
+**Execution Plan – İndeks Sonrası**
+
 ![sqlindex](/images/index11sonra.png)
+
+**STATISTICS IO / TIME – İndeks Sonrası**
+
 ![sqlindex](/images/index12sonra.png)
 
 **Not:** Sorgu süreleri SQL Server önbellek durumu, sistem yükü ve çalışma koşullarına göre değişebilir. Tablolardaki değerler gerçekleştirilen testlerde gözlemlenen sonuçlardır; her çalıştırmada aynı sonuçların alınacağı garanti edilmez.
 
 ## Ekran Görüntüleri
 ![Dashboard](/images/dapper1.png)
+
 ![Dashboard](/images/dapper2.png)
+
 ![Dashboard](/images/dapper3.png)
+
 ![Dashboard](/images/dapper4.png)
+
 ![Dashboard](/images/dapper5.png)
+
 ![Dashboard](/images/dapper6.png)
+
 ![Dashboard](/images/dapper7.png)
+
 ![Dashboard](/images/dapper8.png)
+
 ![Dashboard](/images/dapper9.png)
 
 
+## Veritabanı Tasarımı ve İlişkiler
+
+SalesPulse veritabanı, e-ticaret süreçlerini temsil edecek şekilde ilişkisel veritabanı yaklaşımıyla tasarlanmıştır.
+
+Tablolar arasındaki ilişkiler Primary Key (PK) ve Foreign Key (FK) yapılarıyla oluşturulmuştur.
+
+Aşağıdaki diyagramda veritabanındaki tablolar ve aralarındaki ilişkiler gösterilmektedir.
+
+![SalesPulse Database Diagram](/images/database-diagram.png)
 
 ## Kurulum ve Çalıştırma
 
