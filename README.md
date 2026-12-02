@@ -137,10 +137,15 @@ Tekrarlanan ve analitik amaçlı kullanılan bazı SQL sorguları Stored Procedu
 |---|---|
 
 | `sp_GetMonthlyCategoryPerformance` | Kategorilerin aylık ciro performansını getirir. |
+
 ![sqlindex](/images/procedur1.png)
+
 | `sp_GetTopCustomers` | Cirosu en yüksek 20 müşteriyi getirir. |
+
 ![sqlindex](/images/procedur2.png)
+
 | `sp_GetTopRevenueProductsSummary` | Ürün sayısını, toplam satılan miktarı ve toplam ürün cirosunu getirir. |
+
 ![sqlindex](/images/procedur3.png)
 
 ## SQL Indexing ve Performans Optimizasyonu
@@ -175,10 +180,29 @@ Kullanılan indeks: `IX_Orders_OrderDate_Covering`
 | Key Lookup | Var | Yok |
 
 Covering Index kullanımıyla Orders tablosundaki Logical Reads azalmış ve incelenen Execution Plan içerisinde Key Lookup operatörü ortadan kaldırılmıştır.
+**İndeks Öncesi Analiz**
+
+Aşağıdaki görsellerde, indeks eklenmeden önce sorgunun Execution Plan çıktısı ve `STATISTICS IO, TIME` sonuçları gösterilmektedir.
+
+**Execution Plan – İndeks Öncesi**
+
 ![sqlindex](/images/index1önce.png)
+
+**STATISTICS IO / TIME – İndeks Öncesi**
 ![sqlindex](/images/index2önce.png)
+
+**İndeks Sonrası Analiz**
+
+Covering Index oluşturulduktan sonra sorgu yeniden çalıştırılmış ve yeni Execution Plan ile performans değerleri incelenmiştir.
+
+**Execution Plan – İndeks Sonrası**
+
 ![sqlindex](/images/index3sonra.png)
+
+**STATISTICS IO / TIME – İndeks Sonrası**
+
 ![sqlindex](/images/index4sonra.png)
+
 #### 2. Monthly Category Summary
 
 Kullanılan indeks: `IX_OrderDetails_ProductId`
