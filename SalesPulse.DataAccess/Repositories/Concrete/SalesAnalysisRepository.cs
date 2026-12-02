@@ -4,6 +4,7 @@ using SalesPulse.DataAccess.Repositories.Abstract;
 using SalesPulse.Entities.Dtos.SalesAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,18 +23,7 @@ namespace SalesPulse.DataAccess.Repositories.Concrete
         {
             using var connection = _context.CreateConnection();
 
-            var query = @"
-        SELECT TOP 20
-            cu.Id AS CustomerId,
-            cu.FirstName + ' ' + cu.LastName AS CustomerName,
-            SUM(o.TotalAmount) AS TotalRevenue
-        FROM Orders o
-        INNER JOIN Customers cu ON cu.Id = o.CustomerId
-        WHERE o.OrderStatus NOT IN (6, 7)
-        GROUP BY cu.Id, cu.FirstName, cu.LastName
-        ORDER BY SUM(o.TotalAmount) DESC";
-
-            var values = await connection.QueryAsync<TopCustomerDto>(query);
+            var values = await connection.QueryAsync<TopCustomerDto>("sp_GetTopCustomers", commandType: CommandType.StoredProcedure);
 
             return values.ToList();
         }
@@ -63,28 +53,8 @@ namespace SalesPulse.DataAccess.Repositories.Concrete
         {
             using var connection = _context.CreateConnection();
 
-            var query = @"
-        SELECT
-            c.Name AS CategoryName,
-            YEAR(o.OrderDate) AS [Year],
-            MONTH(o.OrderDate) AS [Month],
-            SUM(od.LineTotal) AS TotalRevenue
-        FROM Orders o
-        INNER JOIN OrderDetails od ON od.OrderId = o.Id
-        INNER JOIN Products p ON p.Id = od.ProductId
-        INNER JOIN Categories c ON c.Id = p.CategoryId
-        WHERE o.OrderStatus NOT IN (6, 7)
-        GROUP BY
-            c.Id,
-            c.Name,
-            YEAR(o.OrderDate),
-            MONTH(o.OrderDate)
-        ORDER BY
-            [Year],
-            [Month],
-            TotalRevenue DESC";
-
-            var values = await connection.QueryAsync<MonthlyCategoryPerformanceDto>(query);
+            var values = await connection.QueryAsync<MonthlyCategoryPerformanceDto>("sp_GetMonthlyCategoryPerformance",
+        commandType: CommandType.StoredProcedure);
 
             return values.ToList();
         }
@@ -144,17 +114,7 @@ namespace SalesPulse.DataAccess.Repositories.Concrete
         {
             using var connection = _context.CreateConnection();
 
-            var query = @"
-        SELECT
-            COUNT(DISTINCT p.Id) AS ProductCount,
-            SUM(od.Quantity) AS TotalQuantity,
-            SUM(od.LineTotal) AS TotalRevenue
-        FROM Orders o
-        INNER JOIN OrderDetails od ON od.OrderId = o.Id
-        INNER JOIN Products p ON p.Id = od.ProductId
-        WHERE o.OrderStatus NOT IN (6, 7)";
-
-            var value = await connection.QuerySingleAsync<TopRevenueProductSummaryDto>(query);
+            var value = await connection.QuerySingleAsync<TopRevenueProductSummaryDto>("sp_GetTopRevenueProductsSummary", commandType: CommandType.StoredProcedure);
 
             return value;
         }
