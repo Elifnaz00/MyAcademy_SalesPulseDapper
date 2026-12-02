@@ -201,7 +201,7 @@ Toplam Logical Reads yaklaşık %85,4 oranında azaltılmıştır. Bu testte CPU
 **Not:** Sorgu süreleri SQL Server önbellek durumu, sistem yükü ve çalışma koşullarına göre değişebilir. Tablolardaki değerler gerçekleştirilen testlerde gözlemlenen sonuçlardır; her çalıştırmada aynı sonuçların alınacağı garanti edilmez.
 
 ## Ekran Görüntüleri
-![Dashboard](docs/images/dashboard.png)
+![Dashboard](/images/dapper1.png)
 
 
 ## Kurulum ve Çalıştırma
