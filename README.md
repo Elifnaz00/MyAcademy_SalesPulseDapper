@@ -195,7 +195,7 @@ Aşağıdaki görsellerde, indeks oluşturulmadan önce sorgunun Execution Plan 
 
 **STATISTICS IO / TIME – İndeks Öncesi**
 
-![sqlindex](/images/index10önce.png)
+![sqlindex](/images/index10öce.png)
 
 **İndeks Sonrası Analiz**
 
