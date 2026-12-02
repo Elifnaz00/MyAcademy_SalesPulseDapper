@@ -135,9 +135,13 @@ Tekrarlanan ve analitik amaçlı kullanılan bazı SQL sorguları Stored Procedu
 
 | Stored Procedure | Açıklama |
 |---|---|
+
 | `sp_GetMonthlyCategoryPerformance` | Kategorilerin aylık ciro performansını getirir. |
+![sqlindex](/images/procedur1.png)
 | `sp_GetTopCustomers` | Cirosu en yüksek 20 müşteriyi getirir. |
+![sqlindex](/images/procedur2.png)
 | `sp_GetTopRevenueProductsSummary` | Ürün sayısını, toplam satılan miktarı ve toplam ürün cirosunu getirir. |
+![sqlindex](/images/procedur3.png)
 
 ## SQL Indexing ve Performans Optimizasyonu
 
@@ -171,7 +175,10 @@ Kullanılan indeks: `IX_Orders_OrderDate_Covering`
 | Key Lookup | Var | Yok |
 
 Covering Index kullanımıyla Orders tablosundaki Logical Reads azalmış ve incelenen Execution Plan içerisinde Key Lookup operatörü ortadan kaldırılmıştır.
-
+![sqlindex](/images/index1önce.png)
+![sqlindex](/images/index2önce.png)
+![sqlindex](/images/index3sonra.png)
+![sqlindex](/images/index4sonra.png)
 #### 2. Monthly Category Summary
 
 Kullanılan indeks: `IX_OrderDetails_ProductId`
@@ -183,6 +190,7 @@ Kullanılan indeks: `IX_OrderDetails_ProductId`
 | Elapsed Time | 297 ms | 274 ms |
 
 Bu testte OrderDetails tablosundaki Logical Reads yaklaşık %27,4 oranında azaltılmıştır.
+
 
 #### 3. Top 20 Revenue Customers
 
@@ -197,11 +205,24 @@ Kullanılan indeks: `IX_Orders_CustomerId_Covering`
 | Elapsed Time | 155 ms | 149 ms |
 
 Toplam Logical Reads yaklaşık %85,4 oranında azaltılmıştır. Bu testte CPU Time artarken Elapsed Time değeri bir miktar düşmüştür.
+![sqlindex](/images/index9önce.png)
+![sqlindex](/images/index10önce.png)
+![sqlindex](/images/index11sonra.png)
+![sqlindex](/images/index12sonra.png)
 
 **Not:** Sorgu süreleri SQL Server önbellek durumu, sistem yükü ve çalışma koşullarına göre değişebilir. Tablolardaki değerler gerçekleştirilen testlerde gözlemlenen sonuçlardır; her çalıştırmada aynı sonuçların alınacağı garanti edilmez.
 
 ## Ekran Görüntüleri
 ![Dashboard](/images/dapper1.png)
+![Dashboard](/images/dapper2.png)
+![Dashboard](/images/dapper3.png)
+![Dashboard](/images/dapper4.png)
+![Dashboard](/images/dapper5.png)
+![Dashboard](/images/dapper6.png)
+![Dashboard](/images/dapper7.png)
+![Dashboard](/images/dapper8.png)
+![Dashboard](/images/dapper9.png)
+
 
 
 ## Kurulum ve Çalıştırma
